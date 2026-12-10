@@ -144,20 +144,22 @@ const rr=(X,Y,W,H,R,col)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundR
 rr(32,43,94,22,9,'#2aa772');rr(32,50,116,87,14,'#3ecf8e');rr(101,79,48,29,9,'#0f1115');x.fillStyle='#3ecf8e';x.beginPath();x.arc(117,93,5.5,0,7);x.fill();
 const u=c.toDataURL('image/png');const l=document.createElement('link');l.rel='apple-touch-icon';l.href=u;document.head.appendChild(l);document.querySelector('.logo').src=u;}catch(e){}})();
 /*PARSERS-START*/
-const CATS=[
+const BASE_CATS=[
  {id:'food',name:'أكل',icon:'🍽️',color:'#f5a524'},
  {id:'fuel',name:'بنزين',icon:'⛽',color:'#f06464'},
  {id:'grocery',name:'بقالة',icon:'🛒',color:'#3ecf8e'},
  {id:'shopping',name:'تسوق',icon:'🛍️',color:'#b07cf7'},
  {id:'bills',name:'فواتير',icon:'🧾',color:'#4f9cf7'},
  {id:'other',name:'أخرى',icon:'•',color:'#8b919c'}];
+let CATS=BASE_CATS.slice();
+const EXTRA_COLORS=['#2dd4bf','#f472b6','#facc15','#60a5fa','#fb923c','#a3e635','#c084fc','#22d3ee'];
 const SOURCES={applepay:'Apple Pay',sms:'رسالة البنك',receipt:'فاتورة',manual:'يدوي'};
 
 // كلمات مفتاحية للتصنيف التلقائي (تُطابق بعد التطبيع)
 const KEYWORDS={
  fuel:['aldrees','al drees','الدريس','petromin','بترومين','sasco','ساسكو','naft','نفط','محطه','محطة','station','petrol','fuel','gas station','adnoc','ادنوك','mobil','وقود','بنزين','aramco','ارامكو','tas haheel','تسهيل','sahel','ساهل','alkhalaf','الخلف'],
  grocery:['panda','بنده','danube','الدانوب','othaim','العثيم','tamimi','التميمي','carrefour','كارفور','lulu','لولو','nesto','نستو','farm','المزرعه','المزرعة','bin dawood','بن داود','hyper','هايبر','super','سوبر','market','ماركت','بقاله','بقالة','grocery','manuel','مانويل','spar','سبار','nana','نعناع','تموينات','tamween','الراية','alraya','اسواق','أسواق','aswaq','hala','sadhan','السدحان'],
- food:['albaik','البيك','kudu','كودو','mcdonald','ماكدونالدز','kfc','كنتاكي','starbucks','ستاربكس','herfy','هرفي','maestro','مايسترو','cafe','café','coffee','كافيه','كوفي','قهوه','قهوة','مطعم','restaurant','rest ','hungerstation','هنقرستيشن','jahez','جاهز','mrsool','مرسول','toyou','تويو','keeta','كيتا','burger','برجر','pizza','بيتزا','shawarma','شاورما','dunkin','دانكن','barn','بارنز','bread','مخبز','bakery','حلويات','sweets','tim hortons','تيم هورتنز','dose','دوز','half million','هاف مليون','shawarmer','شاورمر','romansiah','الرومانسيه','الرومانسية','mandi','مندي','kitchen','مطبخ','grill','جريل','subway','صب واي','domino','دومينوز','pizza hut','popeyes','بوبايز','texas','تكساس','dr.cafe','دكتور كيف','juice','عصير','restaurants','food','مطاعم'],
+ food:['albaik','البيك','kudu','كودو','mcdonald','ماكدونالدز','kfc','كنتاكي','starbucks','ستاربكس','herfy','هرفي','maestro','مايسترو','cafe','café','coffee','كافيه','كوفي','قهوه','قهوة','مطعم','restaurant','rest ','hungerstation','هنقرستيشن','jahez','جاهز','mrsool','مرسول','toyou','تويو','keeta','كيتا','burger','برجر','pizza','بيتزا','shawarma','شاورما','dunkin','دانكن','barn','بارنز','bread','مخبز','bakery','حلويات','sweets','tim hortons','تيم هورتنز','little caesars','ليتل سيزرز','shake shack','five guys','krispy','كرسبي','dose','دوز','half million','هاف مليون','shawarmer','شاورمر','romansiah','الرومانسيه','الرومانسية','mandi','مندي','kitchen','مطبخ','grill','جريل','subway','صب واي','domino','دومينوز','pizza hut','popeyes','بوبايز','texas','تكساس','dr.cafe','دكتور كيف','juice','عصير','restaurants','food','مطاعم'],
  bills:['stc','اس تي سي','mobily','موبايلي','zain','زين','sec ','الكهرباء','كهرباء','electricity','nwc','المياه','مياه','water','sadad','سداد','فاتوره','فاتورة','bill','netflix','نتفلكس','shahid','شاهد','apple.com/bill','apple com bill','icloud','spotify','osn','salam','سلام','virgin mobile','lebara','ليبارا','redbull mobile','tahakom','موعد','absher','أبشر','ابشر','مخالفات','وزارة','ministry','gov','حكومي','تأمين','insurance','tawuniya','التعاونية','bupa','بوبا'],
  shopping:['amazon','امازون','أمازون','noon','نون','shein','شي ان','ikea','ايكيا','centrepoint','سنتربوينت','extra','اكسترا','jarir','جرير','namshi','نمشي','h&m','zara','زارا','mall','مول','store','متجر','shop','محل','fashion','ازياء','أزياء','nike','نايكي','adidas','اديداس','max ','ماكس','redtag','ريد تاغ','saco','ساكو','apple store','virgin megastore','الشايع','alshaya','بلو','trendyol','ترينديول','aliexpress','temu','تيمو','sephora','سيفورا','nahdi','النهدي','الدواء','aldawaa','pharmacy','صيدليه','صيدلية']
 };
@@ -176,11 +178,16 @@ function hashStr(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt
 function categorize(merchant,desc,rules){
  const m=normText(merchant);
  if(m&&rules){ if(rules[m]) return rules[m]; for(const k in rules){ if(k.length>=3&&(m.includes(k)||k.includes(m))) return rules[k]; } }
+ const custom=(typeof S!=='undefined'&&S&&S.cats)||[];
+ const mt=m;
  const find=txt=>{const hay=' '+normText(txt)+' ';if(hay.trim()==='')return null;
+  for(const c of custom){ for(const kw of (c.kw||[])){ const k=normText(kw); if(k&&hay.includes(k.length<=3?' '+k+' ':k)) return c.id; } }
   for(const cat of ['fuel','grocery','food','bills','shopping']){
    for(const kw of KEYWORDS[cat]){ const k=normText(kw); if(k&&hay.includes(k.length<=3?' '+k+' ':k)) return cat; }
   } return null;};
- return find(merchant||'')||find(desc||'')||'other';
+ // أسماء المتاجر المقصوصة في رسائل البنك (مثل Little Ca)
+ const prefix=()=>{if(mt.length<6)return null;for(const cat of ['fuel','grocery','food','bills','shopping']){for(const kw of KEYWORDS[cat]){const k=normText(kw);if(k.length>mt.length&&k.startsWith(mt))return cat;}}return null;};
+ return find(merchant||'')||prefix()||find(desc||'')||'other';
 }
 
 function cleanMerchant(v){
@@ -308,7 +315,7 @@ function idb(){return _db?Promise.resolve(_db):new Promise((res,rej)=>{const r=i
 async function kv(mode,k,v){const db=await idb();return new Promise((res,rej)=>{const st=db.transaction('kv',mode==='get'?'readonly':'readwrite').objectStore('kv');const r=mode==='get'?st.get(k):mode==='del'?st.delete(k):st.put(v,k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 
 let KEY=null, SALT=null;
-let S={tx:[],rules:{},seen:[],unparsed:[]};
+let S={tx:[],rules:{},seen:[],unparsed:[],cats:[]};
 async function save(){ await kv('put','data',await encryptJSON(KEY,S)); }
 
 // ===== أدوات واجهة =====
@@ -319,7 +326,8 @@ const fmtDay=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long
 const fmtShort=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'});
 const fmtMonth=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
 const fmtTime=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{hour:'numeric',minute:'2-digit'});
-const catOf=id=>CATS.find(c=>c.id===id)||CATS[5];
+const catOf=id=>CATS.find(c=>c.id===id)||BASE_CATS[5];
+function rebuildCats(){S.cats=S.cats||[];CATS=[...BASE_CATS.slice(0,5),...S.cats,BASE_CATS[5]];}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const toLocalInput=d=>{d=new Date(d);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 let toastT;
@@ -352,8 +360,9 @@ async function doUnlock(){
   }else{
    KEY=await deriveKey(p1,SALT);
    try{S=await decryptJSON(KEY,await kv('get','data'));}catch(e){KEY=null;$('#lockMsg').textContent='رمز غير صحيح';$('#pin1').value='';return;}
-   S.tx=S.tx||[];S.rules=S.rules||{};S.seen=S.seen||[];S.unparsed=S.unparsed||[];
+   S.tx=S.tx||[];S.rules=S.rules||{};S.seen=S.seen||[];S.unparsed=S.unparsed||[];S.cats=S.cats||[];
   }
+  rebuildCats();
   $('#lock').classList.add('hidden');$('#app').classList.remove('hidden');
   render();
  }finally{$('#lockBtn').disabled=false;}
@@ -365,7 +374,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){hiddenAt=Date.now();}
  else if(KEY&&Date.now()-hiddenAt>3*60*1000){lock();}
 });
-function lock(){KEY=null;S={tx:[],rules:{},seen:[],unparsed:[]};closeSheet();$('#app').classList.add('hidden');$('#lock').classList.remove('hidden');initLock();}
+function lock(){KEY=null;S={tx:[],rules:{},seen:[],unparsed:[],cats:[]};rebuildCats();closeSheet();$('#app').classList.add('hidden');$('#lock').classList.remove('hidden');initLock();}
 
 // ===== التنقل =====
 let view='vList';
@@ -536,6 +545,11 @@ function renderSet(){
  const un=S.unparsed||[];
  $('#vSet').innerHTML=`
  ${un.length?`<div class="card set"><h3>رسائل لم تُفهم (${un.length})</h3><p>راجعها وأضف ما يلزم يدوياً.</p>${un.slice(-20).reverse().map(u=>`<div class="tx" style="background:var(--card2)"><div class="mid"><div class="t2" style="white-space:pre-wrap;color:var(--text)">${esc(u.raw.slice(0,160))}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="chip" data-add="${u.hash}">إضافة</button><button class="chip" data-drop="${u.hash}">تجاهل</button></div></div>`).join('')}</div>`:''}
+ <div class="card set"><h3>التصنيفات</h3><p>أضف تصنيفاً جديداً (مثل اتصالات). الكلمات المفتاحية اختيارية: أسماء متاجر تُصنَّف فيه تلقائياً، مفصولة بفواصل.</p>
+ <div class="chips" style="flex-wrap:wrap">${CATS.map(c=>`<span class="chip">${c.icon} ${esc(c.name)}${S.cats.some(x=>x.id===c.id)?` <button data-delcat="${c.id}" style="color:var(--danger);padding:0 0 0 2px">✕</button>`:''}</span>`).join('')}</div>
+ <div class="row2" style="margin-top:8px"><input id="cIcon" placeholder="أيقونة 📱" maxlength="4" style="flex:0 0 90px;text-align:center"><input id="cName" placeholder="اسم التصنيف"></div>
+ <input id="cKw" placeholder="كلمات: stc, mobily, zain" style="margin-top:8px;direction:auto">
+ <button class="btn" id="cAdd" style="margin-top:8px">إضافة التصنيف</button></div>
  <div class="card set"><h3>ضبط الاختصار (مرة واحدة)</h3>
  <p>الاختصار يحفظ كل رسالة شراء من الأهلي والراجحي في ملف، والتطبيق يستوردها عند ضغط «مزامنة».</p>
  <details><summary>١) أتمتة رسائل البنك (موصى بها)</summary><ol>
@@ -561,6 +575,17 @@ function renderSet(){
  $('#vSet').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const u=S.unparsed.find(x=>x.hash===b.dataset.add);editTx({desc:'',date:u.date,source:'sms',raw:u.raw,_unparsedHash:u.hash},true);});
  $('#vSet').querySelectorAll('[data-drop]').forEach(b=>b.onclick=async()=>{S.unparsed=S.unparsed.filter(x=>x.hash!==b.dataset.drop);await save();renderSet();});
  $('#bLock').onclick=lock;
+ $('#cAdd').onclick=async()=>{const name=$('#cName').value.trim();if(!name){toast('اكتب اسم التصنيف');return;}
+  if(CATS.some(c=>normText(c.name)===normText(name))){toast('التصنيف موجود');return;}
+  const kw=$('#cKw').value.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
+  S.cats.push({id:'c_'+uid(),name,icon:$('#cIcon').value.trim()||'🏷️',color:EXTRA_COLORS[S.cats.length%EXTRA_COLORS.length],kw});
+  rebuildCats();
+  let n=0;if(kw.length&&confirm('إعادة تصنيف العمليات السابقة التي تطابق الكلمات؟')){for(const t of S.tx){const c=categorize(t.merchant,'',S.rules);if(c===S.cats[S.cats.length-1].id&&t.cat!==c){t.cat=c;n++;}}}
+  await save();renderSet();toast('أُضيف التصنيف ✓'+(n?` · نُقلت ${n} عملية`:''));};
+ $('#vSet').querySelectorAll('[data-delcat]').forEach(b=>b.onclick=async()=>{const id=b.dataset.delcat;const c=S.cats.find(x=>x.id===id);
+  if(!confirm(`حذف تصنيف «${c.name}»؟ عملياته تنتقل إلى «أخرى».`))return;
+  S.cats=S.cats.filter(x=>x.id!==id);for(const t of S.tx)if(t.cat===id)t.cat='other';for(const k in S.rules)if(S.rules[k]===id)delete S.rules[k];
+  rebuildCats();await save();renderSet();toast('حُذف التصنيف');});
  $('#bExp').onclick=async()=>{const box=await encryptJSON(KEY,S);const d=new Date().toISOString().slice(0,10);await saveFile(`masarefi-backup-${d}.json`,JSON.stringify({app:'masarefi',v:1,salt:b64(SALT),...box}),'application/json');};
  $('#bImp').onclick=()=>$('#fileBackup').click();
  $('#bCsv').onclick=async()=>{if(!confirm('ملف CSV غير مشفّر. متابعة؟'))return;const rows=[['التاريخ','البيان','المبلغ','المتجر','التصنيف','المصدر']].concat(S.tx.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(t=>[toLocalInput(t.date).replace('T',' '),t.desc,t.amount,t.merchant,catOf(t.cat).name,SOURCES[t.source]||'']));const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');await saveFile('masarefi.csv',csv,'text/csv');};
@@ -575,6 +600,7 @@ $('#fileBackup').onchange=async e=>{
   try{data=await decryptJSON(k,b);}catch(_){toast('رمز النسخة غير صحيح');return;}
   const ids=new Set(S.tx.map(t=>t.id));let n=0;
   for(const t of data.tx||[]){if(!ids.has(t.id)){S.tx.push(t);n++;}}
+  for(const c of data.cats||[]){if(!S.cats.some(x=>x.id===c.id))S.cats.push(c);}rebuildCats();
   Object.assign(S.rules,data.rules||{});S.seen=[...new Set([...(S.seen||[]),...(data.seen||[])])].slice(-5000);
   await save();render();toast(`استُعيدت ${n} عملية`);
  }catch(_){toast('ملف غير صالح');}
